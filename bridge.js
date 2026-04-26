@@ -43,6 +43,23 @@ if(!MEM._questions) MEM._questions = []; // Array de {q, a, ts, keywords}
 if(!MEM._domains) MEM._domains = {};    // Domínio → array de fatos acumulados
 if(!MEM._facts) MEM._facts = [];        // Fatos extraídos automaticamente
 
+// Baixa a memória imortal do Firebase ao iniciar
+https.get('https://nexusia-74aa6-default-rtdb.firebaseio.com/mem.json', res => {
+    let d = ''; res.on('data', c => d+=c);
+    res.on('end', () => {
+        try {
+            const data = JSON.parse(d);
+            if(data && typeof data === 'object') {
+                MEM = Object.assign(MEM, data);
+                if(!MEM._questions) MEM._questions = [];
+                if(!MEM._domains) MEM._domains = {};
+                if(!MEM._facts) MEM._facts = [];
+                console.log('[🧠] NEXUS: Memória Imortal do Firebase sincronizada!');
+            }
+        } catch(e){}
+    });
+});
+
 const STOP_WORDS = new Set(['o','a','os','as','de','da','do','das','dos','em','na','no','nas','nos',
     'um','uma','que','e','para','com','se','por','como','mas','era','foi','ao','ou',
     'me','te','seu','sua','ele','ela','isso','isto','esse','essa','este','esta',
@@ -181,6 +198,12 @@ function getDomainContext(question) {
 
 function persistMem() {
     try { fs.writeFileSync(MEM_PATH, JSON.stringify(MEM, null, 2), 'utf8'); } catch(e){}
+    // Envia uma cópia exata do cérebro para a nuvem do Google (Firebase)
+    try {
+        const body = JSON.stringify(MEM);
+        const req = https.request('https://nexusia-74aa6-default-rtdb.firebaseio.com/mem.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' } }, res => {});
+        req.on('error', () => {}); req.write(body); req.end();
+    } catch(e){}
 }
 
 const fetchAI = async (url, options, isPost = true) => {
