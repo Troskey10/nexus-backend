@@ -929,16 +929,20 @@ Aja como um profissional premiado. Entregue o MELHOR site da sua carreira.`;
     } else {
         if(req.url === '/' || req.url === '/index.html') {
             res.writeHead(200, {'Content-Type': 'text/html'});
-            res.end(fs.readFileSync(path.join(__dirname, 'index.html')));
+            if(fs.existsSync(path.join(__dirname, 'index.html'))) {
+                res.end(fs.readFileSync(path.join(__dirname, 'index.html')));
+            } else {
+                res.end('<h1>NEXUS IA BACKEND ONLINE</h1>');
+            }
         } else if(req.url === '/style.css') {
             res.writeHead(200, {'Content-Type': 'text/css'});
-            res.end(fs.readFileSync(path.join(__dirname, 'style.css')));
+            if(fs.existsSync(path.join(__dirname, 'style.css'))) res.end(fs.readFileSync(path.join(__dirname, 'style.css'))); else res.end('');
         } else if(req.url.startsWith('/app.js')) {
             res.writeHead(200, {'Content-Type': 'application/javascript'});
-            res.end(fs.readFileSync(path.join(__dirname, 'app.js')));
+            if(fs.existsSync(path.join(__dirname, 'app.js'))) res.end(fs.readFileSync(path.join(__dirname, 'app.js'))); else res.end('');
         } else if(req.url === '/manifest.json') {
             res.writeHead(200, {'Content-Type': 'application/json'});
-            res.end(fs.readFileSync(path.join(__dirname, 'manifest.json')));
+            if(fs.existsSync(path.join(__dirname, 'manifest.json'))) res.end(fs.readFileSync(path.join(__dirname, 'manifest.json'))); else res.end('{}');
         } else if(req.url === '/sw.js') {
             res.writeHead(200, {'Content-Type': 'application/javascript'});
              if(fs.existsSync(path.join(__dirname, 'sw.js'))) {
